@@ -1,0 +1,143 @@
+import React, { useState } from "react";
+import { useNavigate, Link } from "react-router-dom";
+import { motion } from "motion/react";
+import { Lock, User, Eye, EyeOff, Loader2, AlertCircle } from "lucide-react";
+import logo from "../assets/niyogin-logo-white.png";
+
+const API_BASE_URL = import.meta.env.VITE_API_URL || "http://localhost:5000/api";
+
+export default function DashboardLogin() {
+  const navigate = useNavigate();
+  const [emailOrUsername, setEmailOrUsername] = useState("");
+  const [password, setPassword] = useState("");
+  const [showPassword, setShowPassword] = useState(false);
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState("");
+
+  const handleLogin = async (e) => {
+    e.preventDefault();
+    setLoading(true);
+    setError("");
+
+    try {
+      const response = await fetch(`${API_BASE_URL}/auth/login`, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json"
+        },
+        body: JSON.stringify({ emailOrUsername, password })
+      });
+
+      const data = await response.json();
+      if (!response.ok) {
+        throw new Error(data.message || "Invalid login credentials");
+      }
+
+      // Save token and user details
+      localStorage.setItem("avivaa_dashboard_token", data.token);
+      localStorage.setItem("avivaa_dashboard_user", JSON.stringify(data.user));
+
+      // Redirect to Dashboard
+      navigate("/dashboard");
+    } catch (err) {
+      setError(err.message || "Something went wrong. Please try again.");
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  return (
+    <div className="min-h-screen bg-gradient-to-br from-[#0c1838] via-[#09122c] to-[#060c20] flex flex-col justify-center items-center px-4 relative overflow-hidden font-sans">
+      {/* Background ambient glows in landing page blue & cyan */}
+      <div className="absolute top-[-20%] left-[-10%] w-[550px] h-[550px] rounded-full bg-[#0074c8]/20 blur-[130px] pointer-events-none" />
+      <div className="absolute bottom-[-20%] right-[-10%] w-[550px] h-[550px] rounded-full bg-[#38b6ff]/20 blur-[140px] pointer-events-none" />
+
+      <motion.div
+        initial={{ opacity: 0, y: 20 }}
+        animate={{ opacity: 1, y: 0 }}
+        className="w-full max-w-md bg-[#141d3b]/90 backdrop-blur-2xl border border-[#202c54]/90 rounded-3xl p-8 sm:p-9 shadow-[0_24px_50px_rgba(0,0,0,0.5)] relative z-10"
+      >
+        <div className="text-center mb-8">
+          <Link to="/" className="inline-block group mb-3">
+            <img src={logo} alt="Niyogin Logo" className="h-8 mx-auto object-contain hover:opacity-90 transition-opacity" />
+          </Link>
+          <h2 className="text-2xl font-extrabold text-white tracking-tight">Admin Portal</h2>
+          <p className="text-slate-300 text-sm mt-1.5">Sign in to manage financial underwriting pipeline</p>
+        </div>
+
+        {error && (
+          <motion.div
+            initial={{ opacity: 0, scale: 0.95 }}
+            animate={{ opacity: 1, scale: 1 }}
+            className="mb-6 p-4 bg-red-950/40 border border-red-900/50 rounded-2xl flex items-start gap-3 text-red-400 text-xs leading-normal"
+          >
+            <AlertCircle size={16} className="shrink-0 mt-0.5" />
+            <span>{error}</span>
+          </motion.div>
+        )}
+
+        <form onSubmit={handleLogin} className="space-y-5">
+          <div className="space-y-2">
+            <label className="text-[10px] font-bold uppercase tracking-wider text-[#38b6ff]">Email or Username</label>
+            <div className="relative">
+              <User className="absolute left-4 top-1/2 -translate-y-1/2 text-slate-400" size={16} />
+              <input
+                type="text"
+                required
+                value={emailOrUsername}
+                onChange={(e) => setEmailOrUsername(e.target.value)}
+                placeholder="Enter admin username or email"
+                className="w-full bg-[#0b142e] border border-[#202c54] focus:border-[#38b6ff] focus:ring-2 focus:ring-[#38b6ff]/20 text-white placeholder:text-slate-500 rounded-2xl py-3.5 pl-11 pr-4 text-sm outline-none transition-all"
+              />
+            </div>
+          </div>
+
+          <div className="space-y-2">
+            <label className="text-[10px] font-bold uppercase tracking-wider text-[#38b6ff]">Password</label>
+            <div className="relative">
+              <Lock className="absolute left-4 top-1/2 -translate-y-1/2 text-slate-400" size={16} />
+              <input
+                type={showPassword ? "text" : "password"}
+                required
+                value={password}
+                onChange={(e) => setPassword(e.target.value)}
+                placeholder="••••••••"
+                className="w-full bg-[#0b142e] border border-[#202c54] focus:border-[#38b6ff] focus:ring-2 focus:ring-[#38b6ff]/20 text-white placeholder:text-slate-500 rounded-2xl py-3.5 pl-11 pr-12 text-sm outline-none transition-all"
+              />
+              <button
+                type="button"
+                onClick={() => setShowPassword(!showPassword)}
+                className="absolute right-4 top-1/2 -translate-y-1/2 text-slate-400 hover:text-white transition-colors cursor-pointer"
+              >
+                {showPassword ? <EyeOff size={16} /> : <Eye size={16} />}
+              </button>
+            </div>
+          </div>
+
+          <button
+            type="submit"
+            disabled={loading}
+            className="w-full mt-3 bg-[#0074c8] hover:bg-[#0063ab] text-white font-bold py-3.5 rounded-2xl shadow-lg shadow-[#0074c8]/30 hover:shadow-[#0074c8]/40 active:scale-[0.98] transition-all flex items-center justify-center gap-2 cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed text-sm"
+          >
+            {loading ? (
+              <>
+                <Loader2 size={16} className="animate-spin" /> Authenticating...
+              </>
+            ) : (
+              "Sign In Secured"
+            )}
+          </button>
+        </form>
+
+        <div className="text-center mt-6 pt-5 border-t border-[#202c54]/70">
+          <Link
+            to="/"
+            className="text-xs text-slate-400 hover:text-[#38b6ff] transition-colors inline-flex items-center gap-1 font-medium"
+          >
+            ← Return to Homepage
+          </Link>
+        </div>
+      </motion.div>
+    </div>
+  );
+}
