@@ -3030,7 +3030,7 @@ export default function Apply() {
                         <span className="font-mono font-bold text-brand-navy">#{activeDbLoan.loanId}</span>
                       </div>
                       <p className="text-[11px] leading-relaxed text-slate-600">
-                        Any reason or reactivation timeline will be shared only after it has been verified. Quote your application reference when contacting support.
+                        Any reason or reactivation timeline will be shared only after it has been verified. Please allow 10 to 15 working days for the block status to change and for new updates to appear. Quote your application reference when contacting support.
                       </p>
                     </div>
                   </div>
